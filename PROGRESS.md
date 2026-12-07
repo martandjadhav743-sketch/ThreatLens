@@ -1,0 +1,66 @@
+# ThreatLens Progress
+
+## Approved phase plan
+
+1. Project foundation
+2. Database and migrations
+3. Authentication and RBAC
+4. Canonical IOC model
+5. Feed ingestion
+6. Enrichment and scoring
+7. Search and IOC management
+8. Internal events and correlation
+9. Alerts and incidents
+10. Real-time events
+11. Frontend foundation
+12. Role-specific dashboards
+13. Visual analytics
+14. Reports and exports
+15. Security hardening
+16. Testing and quality assurance
+17. Final documentation and GitHub completion
+
+## Current status
+
+| Phase | Status | Verification |
+|---|---|---|
+| 1. Project foundation | In progress | Initial health test passed |
+| 2. Database and migrations | Not started | Not applicable |
+| 3. Authentication and RBAC | Not started | Not applicable |
+| 4. Canonical IOC model | Not started | Not applicable |
+| 5. Feed ingestion | Not started | Not applicable |
+| 6. Enrichment and scoring | Not started | Not applicable |
+| 7. Search and IOC management | Not started | Not applicable |
+| 8. Internal events and correlation | Not started | Not applicable |
+| 9. Alerts and incidents | Not started | Not applicable |
+| 10. Real-time events | Not started | Not applicable |
+| 11. Frontend foundation | Not started | Not applicable |
+| 12. Role-specific dashboards | Not started | Not applicable |
+| 13. Visual analytics | Not started | Not applicable |
+| 14. Reports and exports | Not started | Not applicable |
+| 15. Security hardening | Not started | Not applicable |
+| 16. Testing and quality assurance | Not started | Not applicable |
+| 17. Final documentation and GitHub completion | Not started | Not applicable |
+
+## Phase 1 — Project foundation
+
+### Completed
+
+- Created project folders.
+- Created Python virtual environment `.venv`.
+- Activated virtual environment.
+- Created initial FastAPI application.
+- Created `/health` endpoint.
+- Created initial pytest test.
+- Installed FastAPI, Uvicorn, HTTPX, and pytest.
+- Created `.gitignore`.
+- Created `.env.example`.
+- Created `README.md`.
+- Created `PROGRESS.md`.
+
+### Test evidence
+
+```text
+backend/tests/test_health.py::test_health_check_returns_ok PASSED
+1 passed
+```

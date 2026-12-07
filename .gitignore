@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and generated output
+logs/
+*.log
+generated/
+exports/
+
+# Databases
+*.db
+*.sqlite3
+*.sqlite
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
