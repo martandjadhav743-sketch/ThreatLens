@@ -1,11 +1,12 @@
 from fastapi import FastAPI
-
+from app.routers import admin, auth
 app = FastAPI(
     title="ThreatLens API",
     version="0.1.0",
     description="Defensive cyber threat intelligence dashboard API.",
 )
-
+app.include_router(auth.router)
+app.include_router(admin.router)
 
 @app.get("/health")
 def health_check():
