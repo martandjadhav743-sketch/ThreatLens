@@ -64,3 +64,11 @@
 backend/tests/test_health.py::test_health_check_returns_ok PASSED
 1 passed
 ```
+## Phase 2 — Database and migrations (complete)
+
+- Added SQLAlchemy 2.x models for 22 tables from PRD section 9 (`backend/app/models.py`).
+- Added settings (`config.py`) and database session setup (`database.py`).
+- Configured Alembic to read `DATABASE_URL` from the environment.
+- Created and applied initial migration `1b81a584bd54`.
+- Added composite index `ix_indicators_queue` (status, severity_score) and a unique constraint on (type, value).
+- Added database tests. 5 tests passing.

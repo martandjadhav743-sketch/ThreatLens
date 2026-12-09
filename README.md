@@ -34,13 +34,16 @@ The platform may recommend response actions and export intelligence, but it does
 
 ## Current status
 
-- Phase 1: Project foundation — in progress
+- Phase 1: Project foundation — complete
+- Phase 2: Database and migrations — complete
+- Phase 3: Authentication and RBAC — next
 
 ## Technology stack
 
 - Python 3.14
 - FastAPI
-- SQLAlchemy
+- SQLAlchemy 2.x
+- Alembic
 - PostgreSQL
 - Redis
 - Celery
@@ -62,11 +65,24 @@ Activate it in PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Run the initial backend test:
+Copy the environment template and keep the real `.env` out of Git:
 
 ```powershell
-pytest backend\tests\test_health.py -v
+Copy-Item .env.example .env
 ```
+
+Start PostgreSQL and Redis:
+
+```powershell
+docker compose -f docker\docker-compose.yml up -d
+```
+
+Run the backend tests:
+
+```powershell
+python -m pytest backend\tests -v
+```
+
 Start the ThreatLens API on port 8001:
 
 ```powershell
@@ -79,10 +95,33 @@ Open the health endpoint:
 http://127.0.0.1:8001/health
 ```
 
+## Database
+
+The schema has 22 tables defined in `backend/app/models.py`. Migrations are managed with Alembic.
+
+Apply migrations (run from `backend/`):
+
+```powershell
+alembic upgrade head
+```
+
+Create a new migration after changing models:
+
+```powershell
+alembic revision --autogenerate -m "describe the change"
+```
+
+Check the current migration version:
+
+```powershell
+alembic current
+```
+
 ## Repository structure
 
 ```text
 backend/
+  alembic/
   app/
   tests/
 frontend/
