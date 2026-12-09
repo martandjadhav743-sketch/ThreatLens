@@ -37,3 +37,4 @@ Thumbs.db
 # Editor files
 .vscode/
 .idea/
+celerybeat-schedule*
