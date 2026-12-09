@@ -36,7 +36,8 @@ The platform may recommend response actions and export intelligence, but it does
 
 - Phase 1: Project foundation — complete
 - Phase 2: Database and migrations — complete
-- Phase 3: Authentication and RBAC — next
+- Phase 3: Authentication and RBAC — complete
+- Phase 4: Canonical IOC model — next
 
 ## Technology stack
 
@@ -116,6 +117,22 @@ Check the current migration version:
 ```powershell
 alembic current
 ```
+
+## Authentication
+
+Seed roles and permissions (from `backend/`):
+
+```powershell
+python -m app.seed
+```
+
+Create a user. The password is entered at a hidden prompt:
+
+```powershell
+python -m app.create_user
+```
+
+Log in at `POST /api/v1/auth/login` and send the returned token as `Authorization: Bearer <token>`. Interactive API docs are at `http://127.0.0.1:8001/docs`.
 
 ## Repository structure
 

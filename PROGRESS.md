@@ -72,3 +72,15 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 - Created and applied initial migration `1b81a584bd54`.
 - Added composite index `ix_indicators_queue` (status, severity_score) and a unique constraint on (type, value).
 - Added database tests. 5 tests passing.
+
+## Phase 3 — Authentication and RBAC (complete)
+
+- Argon2 password hashing and JWT access/refresh tokens (`security.py`). Token type is checked, so a refresh token can't be used as an access token.
+- Seeded 6 roles and 10 permissions (`seed.py`); the seed is idempotent.
+- Auth endpoints: `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `GET /api/v1/auth/me`.
+- `require_permission` dependency enforces RBAC on the server. The role is read from the database on each request.
+- Account lockout after 5 failed logins (15 minutes). Unknown users and wrong passwords return the same error.
+- Audit log entries for login success, login failure, lockout, token refresh and access denied.
+- `GET /api/v1/audit-log` is restricted to the administrator role.
+- `python -m app.create_user` creates users with a hidden password prompt.
+- 27 tests passing.
