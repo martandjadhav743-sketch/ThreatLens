@@ -84,3 +84,14 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 - `GET /api/v1/audit-log` is restricted to the administrator role.
 - `python -m app.create_user` creates users with a hidden password prompt.
 - 27 tests passing.
+
+## Phase 4 — Canonical IOC model (complete)
+
+- Normaliser (`normalize.py`) detects IP, domain, URL, MD5/SHA-1/SHA-256, email and CVE values.
+- Canonical form: refangs defanged values (`hxxp`, `[.]`, `[@]`), lowercases hosts and hashes, compresses IPv6, strips URL fragments and default ports, uppercases CVE IDs.
+- Invalid input is rejected with `InvalidIndicator`. A declared feed type must match the detected type.
+- Ingest service (`ingest.py`) upserts a canonical indicator and records per-feed provenance in `indicator_sources`.
+- Deduplication: the same indicator in different formats or from different feeds becomes one record.
+- Aggregate confidence is the highest source confidence. `first_seen` keeps the earliest sighting and `last_seen` the latest.
+- Concurrent inserts are handled using the unique (type, value) constraint.
+- 76 tests passing.

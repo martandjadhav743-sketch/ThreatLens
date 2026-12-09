@@ -37,7 +37,8 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 1: Project foundation — complete
 - Phase 2: Database and migrations — complete
 - Phase 3: Authentication and RBAC — complete
-- Phase 4: Canonical IOC model — next
+- Phase 4: Canonical IOC model — complete
+- Phase 5: Feed ingestion — next
 
 ## Technology stack
 
