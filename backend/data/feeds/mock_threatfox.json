@@ -1,0 +1,10 @@
+{
+  "indicators": [
+    {"value": "bad-login-portal.example", "confidence": 72, "observed_at": "2026-11-08T11:00:00Z"},
+    {"value": "c2-relay.example", "confidence": 90, "observed_at": "2026-11-08T11:05:00Z"},
+    {"value": "billing@phish-kit.example", "confidence": 60, "observed_at": "2026-11-08T11:10:00Z"},
+    {"value": "203.0.113.9", "confidence": 83, "observed_at": "2026-11-08T11:15:00Z"},
+    {"value": "CVE-2023-4863", "confidence": 77, "observed_at": "2026-11-08T11:20:00Z"},
+    {"value": "198.51.100.150", "confidence": 101}
+  ]
+}

@@ -1,0 +1,6 @@
+indicator,confidence,observed_at
+http://malware-drop.example/payload.bin,80,2026-11-05T06:00:00Z
+http://MALWARE-DROP.example:80/payload.bin,82,2026-11-05T06:30:00Z
+hxxp://phish-kit[.]example/login.php,70,2026-11-05T07:00:00Z
+http://198.51.100.23/update.exe,88,2026-11-05T07:30:00Z
+http://,50,2026-11-05T08:00:00Z

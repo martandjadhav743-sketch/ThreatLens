@@ -1,0 +1,10 @@
+{
+  "indicators": [
+    {"value": "203.0.113.50", "confidence": 70, "observed_at": "2026-11-01T08:00:00Z"},
+    {"value": "bad-login-portal[.]example", "confidence": 65, "observed_at": "2026-11-02T09:30:00Z"},
+    {"value": "hxxps://bad-login-portal[.]example/signin", "confidence": 60, "observed_at": "2026-11-02T09:35:00Z"},
+    {"value": "CVE-2021-44228", "confidence": 90, "observed_at": "2026-11-03T12:00:00Z"},
+    {"value": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "confidence": 55},
+    {"value": "not a valid indicator", "confidence": 50}
+  ]
+}
