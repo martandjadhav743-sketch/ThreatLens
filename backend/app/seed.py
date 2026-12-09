@@ -79,7 +79,10 @@ def permissions_for_role(db: Session, role_name: str) -> set[str]:
 
 if __name__ == "__main__":
     from app.database import SessionLocal
+    from app.feeds.catalog import MOCK_FEEDS, seed_feeds
 
     with SessionLocal() as session:
         seed_roles_and_permissions(session)
-    print(f"Seeded {len(ROLES)} roles and {len(PERMISSIONS)} permissions.")
+        seed_feeds(session)
+        session.commit()
+    print(f"Seeded {len(ROLES)} roles, {len(PERMISSIONS)} permissions and {len(MOCK_FEEDS)} feeds.")
