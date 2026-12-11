@@ -24,11 +24,11 @@
 
 | Phase | Status | Verification |
 |---|---|---|
-| 1. Project foundation | In progress | Initial health test passed |
-| 2. Database and migrations | Not started | Not applicable |
-| 3. Authentication and RBAC | Not started | Not applicable |
-| 4. Canonical IOC model | Not started | Not applicable |
-| 5. Feed ingestion | Not started | Not applicable |
+| 1. Project foundation | Complete | 1 test passing |
+| 2. Database and migrations | Complete | 5 tests passing |
+| 3. Authentication and RBAC | Complete | 27 tests passing |
+| 4. Canonical IOC model | Complete | 76 tests passing |
+| 5. Feed ingestion | Complete | 158 tests passing (full suite) |
 | 6. Enrichment and scoring | Not started | Not applicable |
 | 7. Search and IOC management | Not started | Not applicable |
 | 8. Internal events and correlation | Not started | Not applicable |
@@ -95,3 +95,24 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 - Aggregate confidence is the highest source confidence. `first_seen` keeps the earliest sighting and `last_seen` the latest.
 - Concurrent inserts are handled using the unique (type, value) constraint.
 - 76 tests passing.
+
+## Phase 5 — Feed ingestion (complete)
+
+
+- Added a feed framework in `backend/app/feeds/` (`parsers.py`, `catalog.py`, `runner.py`, `scheduler.py`) that reads JSON, CSV and STIX 2.1 bundles.
+- Added seven simulated feeds in `backend/data/feeds/`. They contain mock data only and cause no network activity.
+- The runner only reads files inside `backend/data/feeds`, isolates each record so one bad record cannot stop a run, and reports run statistics.
+- Added a feed management API (`backend/app/routers/`) to list feeds, enable or disable them, and start a poll.
+- Added Celery background jobs (`worker.py`). A scheduler polls feeds that are due, and an hourly job expires old indicators.
+- Added TTL/expiry (`expiry.py`). Each indicator type has a TTL: IP 30 days, domain 90, URL 90, email 180, hashes 365. CVEs never expire.
+- Each new sighting moves `expires_at` forward. An expired indicator becomes active again when a feed reports it again.
+- The expiry job only changes `active` indicators to `expired`. It never deletes anything and never touches `whitelisted` or `under_review` indicators. Each run that expires indicators writes an `indicators.expired` audit entry.
+- `alembic check` reports no new upgrade operations, so Phase 5 needed no new migration.
+
+
+### Test evidence
+
+
+```text
+158 passed
+```

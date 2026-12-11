@@ -38,7 +38,7 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 2: Database and migrations — complete
 - Phase 3: Authentication and RBAC — complete
 - Phase 4: Canonical IOC model — complete
-- Phase 5: Feed ingestion — next
+- Phase 5: Feed ingestion — complete
 
 ## Technology stack
 
@@ -65,6 +65,12 @@ Activate it in PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks the script, allow scripts for the current window only, then activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
 Copy the environment template and keep the real `.env` out of Git:
@@ -135,12 +141,35 @@ python -m app.create_user
 
 Log in at `POST /api/v1/auth/login` and send the returned token as `Authorization: Bearer <token>`. Interactive API docs are at `http://127.0.0.1:8001/docs`.
 
+## Feeds and background jobs
+
+Feed ingestion uses simulated data only. The mock feed files are in `backend/data/feeds/` and no network requests are made. Supported formats are JSON, CSV and STIX 2.1.
+
+Indicators expire by type instead of being deleted: IP 30 days, domain 90 days, URL 90 days, email 180 days, file hashes 365 days. CVE indicators never expire. Expired indicators are marked as expired, and a feed that reports one again makes it active again.
+
+Background jobs run with Celery and need PostgreSQL and Redis running. Use two separate PowerShell windows, with the virtual environment active in each.
+
+Window 1, start the worker (from `backend/`):
+
+```powershell
+celery -A app.worker worker --pool=solo --loglevel=info
+```
+
+Window 2, start the scheduler (from `backend/`):
+
+```powershell
+celery -A app.worker beat --loglevel=info
+```
+
+The scheduler sends two tasks: `poll-due-feeds` every 60 seconds and `expire-indicators` every 3600 seconds. It creates a local `celerybeat-schedule` file, which is not committed.
+
 ## Repository structure
 
 ```text
 backend/
   alembic/
   app/
+  data/
   tests/
 frontend/
 docker/
