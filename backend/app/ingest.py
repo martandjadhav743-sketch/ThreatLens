@@ -6,7 +6,8 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import TLP, Indicator, IndicatorSource, IndicatorType
+from app.expiry import compute_expires_at
+from app.models import TLP, Indicator, IndicatorSource, IndicatorStatus, IndicatorType
 from app.normalize import NormalizedIndicator, normalize_indicator
 
 
@@ -77,4 +78,10 @@ def ingest_indicator(
         select(func.max(IndicatorSource.confidence)).where(IndicatorSource.indicator_id == indicator.id)
     )
     db.flush()
+
+    indicator.expires_at = compute_expires_at(indicator.type, indicator.last_seen)
+    if indicator.status == IndicatorStatus.expired:
+        indicator.status = IndicatorStatus.active
+    db.flush()
+
     return IngestResult(indicator, created, source_added)
