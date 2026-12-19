@@ -39,6 +39,7 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 3: Authentication and RBAC — complete
 - Phase 4: Canonical IOC model — complete
 - Phase 5: Feed ingestion — complete
+- Phase 6: Enrichment and scoring — complete
 
 ## Technology stack
 
@@ -162,6 +163,22 @@ celery -A app.worker beat --loglevel=info
 ```
 
 The scheduler sends two tasks: `poll-due-feeds` every 60 seconds and `expire-indicators` every 3600 seconds. It creates a local `celerybeat-schedule` file, which is not committed.
+
+## Enrichment and scoring
+
+
+Enrichment is offline and makes no network requests. IP, domain and hash indicators get local analysis (address scope, domain labels and TLD, hash algorithm), and the results are cached in Redis for one hour. If Redis is unavailable, the analysis runs without the cache.
+
+
+Severity scores (0 to 100) combine source reputation, confidence and recency. The source reputation values are assumptions for this simulated project, not measured data.
+
+
+Scores are not computed during ingestion. To recompute every indicator's score and write an audit entry, run this from `backend/`:
+
+
+```powershell
+python -m app.rescore
+```
 
 ## Repository structure
 

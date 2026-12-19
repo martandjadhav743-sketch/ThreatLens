@@ -29,7 +29,7 @@
 | 3. Authentication and RBAC | Complete | 27 tests passing |
 | 4. Canonical IOC model | Complete | 76 tests passing |
 | 5. Feed ingestion | Complete | 158 tests passing (full suite) |
-| 6. Enrichment and scoring | Not started | Not applicable |
+| 6. Enrichment and scoring | Complete | 192 tests passing (full suite) |
 | 7. Search and IOC management | Not started | Not applicable |
 | 8. Internal events and correlation | Not started | Not applicable |
 | 9. Alerts and incidents | Not started | Not applicable |
@@ -109,10 +109,27 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 - The expiry job only changes `active` indicators to `expired`. It never deletes anything and never touches `whitelisted` or `under_review` indicators. Each run that expires indicators writes an `indicators.expired` audit entry.
 - `alembic check` reports no new upgrade operations, so Phase 5 needed no new migration.
 
+## Phase 6 — Enrichment and scoring (complete)
+
+
+- Added offline enrichment (`backend/app/enrichment.py`) for IP, domain and hash indicators. It makes no network calls.
+- Results are cached in Redis for 3600 seconds. If Redis is down, the analysis runs directly without the cache.
+- `enrich_indicator` stores or updates one enrichment row per indicator, skips unsupported types, and flushes without committing.
+- Added scoring (`backend/app/scoring.py`) that combines source reputation, confidence and recency into `severity_score`. The reputation values are assumptions, not measured data.
+- Added `scoring_service.py` to recompute scores from current provenance, and `python -m app.rescore` to rescore every indicator and write an `indicators.rescored` audit entry.
+- All 20 indicators in the development database have scores above 0.
+
+
+### Known limits
+
+
+- Scores are not computed during ingestion. Run the rescore command to refresh them.
+- Enrichment is not called by ingestion and has no API route yet.
+
 
 ### Test evidence
 
 
 ```text
-158 passed
+192 passed
 ```
