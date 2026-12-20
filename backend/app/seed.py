@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Permission, Role, RolePermission
+from app.models import AttackTechnique, Permission, Role, RolePermission
 
 PERMISSIONS = {
     "dashboards.view": "View dashboards",
@@ -76,6 +76,26 @@ def permissions_for_role(db: Session, role_name: str) -> set[str]:
     )
     return set(db.scalars(stmt))
 
+ATTACK_TECHNIQUES = [
+    ("T1566", "Phishing", "Initial Access"),
+    ("T1078", "Valid Accounts", "Initial Access"),
+    ("T1059", "Command and Scripting Interpreter", "Execution"),
+    ("T1071", "Application Layer Protocol", "Command and Control"),
+    ("T1105", "Ingress Tool Transfer", "Command and Control"),
+    ("T1110", "Brute Force", "Credential Access"),
+    ("T1041", "Exfiltration Over C2 Channel", "Exfiltration"),
+    ("T1486", "Data Encrypted for Impact", "Impact"),
+]
+
+
+def seed_attack_techniques(db: Session) -> None:
+    existing = set(db.scalars(select(AttackTechnique.technique_id)))
+    for technique_id, name, tactic in ATTACK_TECHNIQUES:
+        if technique_id not in existing:
+            db.add(AttackTechnique(technique_id=technique_id, name=name, tactic=tactic))
+    db.commit()
+
+
 
 if __name__ == "__main__":
     from app.database import SessionLocal
@@ -84,5 +104,6 @@ if __name__ == "__main__":
     with SessionLocal() as session:
         seed_roles_and_permissions(session)
         seed_feeds(session)
+        seed_attack_techniques(session)
         session.commit()
-    print(f"Seeded {len(ROLES)} roles, {len(PERMISSIONS)} permissions and {len(MOCK_FEEDS)} feeds.")
+        print(f"Seeded {len(ROLES)} roles, {len(PERMISSIONS)} permissions, {len(MOCK_FEEDS)} feeds and {len(ATTACK_TECHNIQUES)} ATT&CK techniques.")
