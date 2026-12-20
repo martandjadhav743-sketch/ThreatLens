@@ -4,6 +4,7 @@ from celery import Celery
 
 from app.audit import write_audit
 from app.config import settings
+from app.correlation import run_correlation
 from app.database import SessionLocal
 from app.expiry import expire_indicators
 from app.feeds.runner import RunStats
@@ -51,3 +52,10 @@ def expire_indicators_task() -> dict:
             )
         db.commit()
     return {"expired": count}
+
+
+
+@celery_app.task(name="threatlens.correlate_events")
+def correlate_events_task() -> dict:
+    with SessionLocal() as db:
+        return run_correlation(db)
