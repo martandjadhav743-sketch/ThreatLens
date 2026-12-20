@@ -30,7 +30,7 @@
 | 4. Canonical IOC model | Complete | 76 tests passing |
 | 5. Feed ingestion | Complete | 158 tests passing (full suite) |
 | 6. Enrichment and scoring | Complete | 192 tests passing (full suite) |
-| 7. Search and IOC management | Not started | Not applicable |
+| 7. Search and IOC management | Complete | 243 tests passing (full suite) |
 | 8. Internal events and correlation | Not started | Not applicable |
 | 9. Alerts and incidents | Not started | Not applicable |
 | 10. Real-time events | Not started | Not applicable |
@@ -132,4 +132,28 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 
 ```text
 192 passed
+```
+
+## Phase 7 - Search and IOC management (complete)
+
+- Added `GET /api/v1/indicators` with filters (type, status, TLP, score range), sorting and pagination.
+- The `q` search parameter matches indicator values (case-insensitive) and searches notes with PostgreSQL full-text search. No separate search engine is used.
+- Added `GET /api/v1/indicators/{indicator_id}` returning the indicator, its sources, enrichments, tags, notes, ATT&CK techniques and relationships.
+- Added tagging and append-only notes endpoints.
+- Added an ATT&CK reference catalog of 8 techniques to `seed.py`. Seeding is idempotent.
+- Added `POST /api/v1/indicators/{indicator_id}/attack-techniques`. Only catalog techniques are accepted, and repeated mappings are stored once.
+- Added `POST /api/v1/indicators/{indicator_id}/relationships` with the types related-to, resolves-to, communicates-with, variant-of and derived-from. Self-links are rejected.
+- Added `PATCH /api/v1/indicators/{indicator_id}/status`. A reason is required. Only the status field changes and nothing is deleted.
+- Every write route requires the `indicators.enrich_tag` permission and writes an audit entry.
+
+### Known limits
+
+- Status changes use the existing `indicators.enrich_tag` permission. A separate permission was not added.
+- Enrichment still has no API route to trigger it.
+- `pytest-cov` is not installed in `.venv`, so coverage has not been measured.
+
+### Test evidence
+
+```text
+243 passed
 ```

@@ -12,7 +12,7 @@ It uses simulated and mock threat-intelligence data. It does not execute malware
 
 The platform may recommend response actions and export intelligence, but it does not enforce them.
 
-## Approved phases
+## phases
 
 1. Project foundation
 2. Database and migrations
@@ -40,6 +40,7 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 4: Canonical IOC model — complete
 - Phase 5: Feed ingestion — complete
 - Phase 6: Enrichment and scoring — complete
+- Phase 7: Search and IOC management — complete
 
 ## Technology stack
 
