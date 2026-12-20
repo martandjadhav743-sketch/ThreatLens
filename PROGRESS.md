@@ -157,3 +157,25 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 ```text
 243 passed
 ```
+
+## Phase 8 - Internal events and correlation (complete)
+
+- Added mock internal security events that are stored in the existing `security_events` table. No new tables or migration were needed, and `alembic check` reported no new operations.
+- Added `POST /api/v1/events/ingest` to load the mock events.
+- Added `POST /api/v1/events/correlate` to match stored events against known indicators.
+- Added `GET /api/v1/events` with filters and pagination. It reports the matched indicator count for each event.
+- Added `GET /api/v1/events/{event_id}/matches` to list the indicators matched to one event.
+- Added `POST /api/v1/events/{event_id}/link-incident` as an analyst action. Linking is idempotent, so repeating it does not create duplicates. An unknown incident returns 404 and an event with no match returns 409.
+- Added an on-demand Celery correlation task in `worker.py`. It is not scheduled.
+- Correlation never creates alerts or incidents automatically.
+
+### Known limits
+
+- The project has no incident creation route yet. Linking to a real incident was verified by an automated test only, because the development database has 0 incidents.
+- Events come from mock data only. No real systems are read or scanned.
+
+### Test evidence
+
+```text
+275 passed
+```

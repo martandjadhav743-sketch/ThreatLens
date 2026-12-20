@@ -41,6 +41,7 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 5: Feed ingestion — complete
 - Phase 6: Enrichment and scoring — complete
 - Phase 7: Search and IOC management — complete
+- Phase 8: Internal events and correlation — complete
 
 ## Technology stack
 
@@ -180,6 +181,23 @@ Scores are not computed during ingestion. To recompute every indicator's score a
 ```powershell
 python -m app.rescore
 ```
+## Internal events and correlation
+
+Internal security events are simulated. They are stored in the `security_events` table, and no real systems are read or scanned. Correlation matches stored events against known indicators and records the matches. It does not create alerts or incidents automatically.
+
+| Method | Route | Purpose |
+|--------|-------|---------|
+| POST | `/api/v1/events/ingest` | Load the mock events |
+| POST | `/api/v1/events/correlate` | Match events against indicators |
+| GET | `/api/v1/events` | List events with filters, pagination and matched indicator counts |
+| GET | `/api/v1/events/{event_id}/matches` | Show the indicators matched to one event |
+| POST | `/api/v1/events/{event_id}/link-incident` | Link a matched event to an incident (analyst action) |
+
+Access depends on role. SOC analysts can ingest and correlate, incident responders can link events to incidents, and executives cannot list events. Linking the same event to the same incident twice does not create duplicates.
+
+Correlation can also run as an on-demand Celery task, which is not scheduled. From `backend/`, with the worker from the previous section running, the task is defined in `app/worker.py`.
+
+There is no incident creation route yet, so linking to a real incident can be tried only after the alerts and incidents phase.
 
 ## Repository structure
 
