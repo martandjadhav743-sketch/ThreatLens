@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit import write_audit
+from app.realtime import publish
 from app.models import (
     Alert,
     AlertRule,
@@ -58,6 +59,7 @@ def evaluate_rules(db: Session, actor_id=None) -> dict:
     rules = list(db.scalars(select(AlertRule).where(AlertRule.enabled.is_(True))))
     created = 0
     skipped = 0
+    new_alerts = []
     for rule in rules:
         for ind in matching_indicators(db, rule.conditions or {}):
             existing = db.scalar(
@@ -73,8 +75,14 @@ def evaluate_rules(db: Session, actor_id=None) -> dict:
                 skipped += 1
                 continue
             title = f"{rule.name}: {ind.type.value} {ind.value[:150]}"
-            db.add(Alert(title=title, severity=ind.severity_score, rule_id=rule.id, indicator_id=ind.id))
+            alert = Alert(title=title, severity=ind.severity_score, rule_id=rule.id, indicator_id=ind.id)
+            db.add(alert)
+            new_alerts.append(alert)
             created += 1
+    db.flush()
+    summaries = [(str(a.id), a.severity) for a in new_alerts]
     stats = {"rules_evaluated": len(rules), "alerts_created": created, "skipped_existing": skipped}
     write_audit(db, "alerts.evaluated", actor_id=actor_id, entity_type="alert", details=stats)
+    for alert_id, severity in summaries:
+        publish("alert.created", alert_id, severity=severity, status="new")
     return stats
