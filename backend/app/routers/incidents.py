@@ -11,6 +11,7 @@ from app.audit import write_audit
 from app.database import get_db
 from app.deps import api_error, require_permission
 from app.models import Incident, IncidentStatus, IncidentTimeline, User
+from app.realtime import publish
 
 router = APIRouter(prefix="/api/v1/incidents", tags=["incidents"])
 
@@ -101,6 +102,7 @@ def create_incident(
     db.refresh(incident)
     write_audit(db, "incident.created", actor_id=user.id, entity_type="incident",
                 entity_id=str(incident.id), details={"title": incident.title})
+    publish("incident.created", incident.id, status=incident.status.value)  # Phase 10
     return _incident_out(incident)
 
 
@@ -149,6 +151,7 @@ def change_incident_status(
     db.refresh(incident)
     write_audit(db, "incident.status_changed", actor_id=user.id, entity_type="incident",
                 entity_id=str(incident.id), details={"from": old.value, "to": incident.status.value})
+    publish("incident.updated", incident_id, status=incident.status.value)  # Phase 10
     return _incident_out(incident)
 
 

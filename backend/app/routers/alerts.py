@@ -11,6 +11,8 @@ from app.audit import write_audit
 from app.database import get_db
 from app.deps import api_error, require_permission
 from app.models import Alert, AlertRule, AlertStatus, IndicatorType, User
+from app.realtime import publish
+
 router = APIRouter(prefix="/api/v1/alerts", tags=["alerts"])
 
 
@@ -93,6 +95,7 @@ def set_rule_enabled(
 def evaluate(user=Depends(require_permission("alerts.manage")), db: Session = Depends(get_db)):
     return evaluate_rules(db, actor_id=user.id)
 
+
 class AlertOut(BaseModel):
     id: str
     title: str
@@ -159,6 +162,7 @@ def change_alert_status(
     db.refresh(alert)
     write_audit(db, "alert.status_changed", actor_id=user.id, entity_type="alert",
                 entity_id=str(alert.id), details={"from": old.value, "to": alert.status.value})
+    publish("alert.updated", alert_id, status=body.status.value)  # Phase 10
     return _alert_out(alert)
 
 
@@ -182,4 +186,5 @@ def assign_alert(
     write_audit(db, "alert.assigned", actor_id=user.id, entity_type="alert",
                 entity_id=str(alert.id),
                 details={"assignee_id": str(body.assignee_id) if body.assignee_id else None})
+    publish("alert.updated", alert_id, assignee_id=str(body.assignee_id) if body.assignee_id else None)  # Phase 10
     return _alert_out(alert)
