@@ -42,6 +42,7 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 6: Enrichment and scoring — complete
 - Phase 7: Search and IOC management — complete
 - Phase 8: Internal events and correlation — complete
+- Phase 9: Alerts and incidents — complete
 
 ## Technology stack
 
@@ -197,7 +198,26 @@ Access depends on role. SOC analysts can ingest and correlate, incident responde
 
 Correlation can also run as an on-demand Celery task, which is not scheduled. From `backend/`, with the worker from the previous section running, the task is defined in `app/worker.py`.
 
-There is no incident creation route yet, so linking to a real incident can be tried only after the alerts and incidents phase.
+Incidents can be created with `POST /api/v1/incidents`, and a matched event can then be linked to one with this route.
+
+## Alerts and incidents
+
+Alerts come from simple rules that are evaluated on demand against stored indicators. Incidents are created by analysts and keep an append-only timeline. Nothing is created or changed automatically.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/alerts/rules` | Create an alert rule |
+| GET | `/api/v1/alerts/rules` | List alert rules |
+| PATCH | `/api/v1/alerts/rules/{rule_id}` | Enable or disable a rule |
+| POST | `/api/v1/alerts/evaluate` | Evaluate enabled rules and create alerts |
+| GET | `/api/v1/alerts` | List alerts with filters and pagination |
+| PATCH | `/api/v1/alerts/{alert_id}/status` | Move an alert through its lifecycle |
+| PATCH | `/api/v1/alerts/{alert_id}/assignee` | Assign or unassign an alert |
+| POST | `/api/v1/incidents` | Create an incident |
+| GET | `/api/v1/incidents` | List incidents |
+| GET | `/api/v1/incidents/{incident_id}` | Show an incident with its timeline |
+| PATCH | `/api/v1/incidents/{incident_id}/status` | Move an incident through its lifecycle |
+| POST | `/api/v1/incidents/{incident_id}/timeline` | Add a manual timeline note |
 
 ## Repository structure
 

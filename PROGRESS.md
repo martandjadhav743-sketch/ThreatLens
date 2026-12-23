@@ -31,8 +31,8 @@
 | 5. Feed ingestion | Complete | 158 tests passing (full suite) |
 | 6. Enrichment and scoring | Complete | 192 tests passing (full suite) |
 | 7. Search and IOC management | Complete | 243 tests passing (full suite) |
-| 8. Internal events and correlation | Not started | Not applicable |
-| 9. Alerts and incidents | Not started | Not applicable |
+| 8. Internal events and correlation | Complete | 275 tests passing (full suite) |
+| 9. Alerts and incidents | Complete | 298 tests passing (full suite) |
 | 10. Real-time events | Not started | Not applicable |
 | 11. Frontend foundation | Not started | Not applicable |
 | 12. Role-specific dashboards | Not started | Not applicable |
@@ -178,4 +178,30 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 
 ```text
 275 passed
+```
+## Phase 9 - Alerts and incidents (complete)
+
+- No model changes were needed. The alert and incident tables already existed.
+- Added alert rules with `POST /api/v1/alerts/rules`, `GET /api/v1/alerts/rules` and `PATCH /api/v1/alerts/rules/{rule_id}` to enable or disable a rule. A rule needs at least one condition, either `min_severity` (0-100) or `indicator_types`. Unknown types and out-of-range scores are rejected.
+- Added `POST /api/v1/alerts/evaluate`. It checks every enabled rule against active indicators and creates alerts. It runs only on demand, with no Celery task and no schedule. An indicator that already has an unresolved alert from the same rule is skipped.
+- Added `GET /api/v1/alerts` with status and minimum severity filters and pagination.
+- Added `PATCH /api/v1/alerts/{alert_id}/status`. Allowed moves are new to acknowledged, acknowledged to in_progress, in_progress to resolved, and resolved to closed or back to in_progress. Other moves return 409.
+- Added `PATCH /api/v1/alerts/{alert_id}/assignee` to assign or unassign an active user.
+- Added `POST /api/v1/incidents`, `GET /api/v1/incidents` with a status filter, and `GET /api/v1/incidents/{incident_id}` with its timeline.
+- Added `PATCH /api/v1/incidents/{incident_id}/status`. Allowed moves are open to contained and contained to closed. Other moves return 409.
+- Added `POST /api/v1/incidents/{incident_id}/timeline` for manual notes. Timeline entries are append-only.
+- Rule management, evaluation, alert status changes and assignment require `alerts.manage`. Creating incidents, changing their status and adding notes require `incidents.manage`. Read routes require `intel.search`.
+- Every write route writes an audit entry. No response action is taken automatically.
+
+### Known limits
+
+- Alerts are created only when an analyst runs evaluation. Nothing runs automatically.
+- Rule conditions support only a minimum severity and indicator types.
+- There is no route yet to link an alert to an incident.
+- Alerts are not created or closed automatically when indicators expire.
+
+### Test evidence
+
+```text
+298 passed
 ```
