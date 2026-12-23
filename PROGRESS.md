@@ -33,7 +33,7 @@
 | 7. Search and IOC management | Complete | 243 tests passing (full suite) |
 | 8. Internal events and correlation | Complete | 275 tests passing (full suite) |
 | 9. Alerts and incidents | Complete | 298 tests passing (full suite) |
-| 10. Real-time events | Not started | Not applicable |
+| 10. Real-time events | Complete | 314 tests passing (full suite) |
 | 11. Frontend foundation | Not started | Not applicable |
 | 12. Role-specific dashboards | Not started | Not applicable |
 | 13. Visual analytics | Not started | Not applicable |
@@ -204,4 +204,26 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 
 ```text
 298 passed
+```
+## Phase 10 - Real-time events (complete)
+
+- No model changes or new dependencies were needed. Redis was already in the approved stack and running in Docker Compose.
+- Added `app/realtime.py` with the message format, the SSE text formatter and a `publish` function. Publishing never raises an error. It returns `False` if Redis is unavailable, so alert and incident requests are not affected.
+- Added `GET /api/v1/stream`, a Server-Sent Events route. It requires a bearer token and the `intel.search` permission. It returns 401 without a login, 403 without the permission, and 503 if Redis is unavailable. It sends a keep-alive comment every 15 seconds.
+- Four message types are sent: `alert.created`, `alert.updated`, `incident.created` and `incident.updated`. Messages hold only IDs, a timestamp and a status, severity or assignee ID.
+- Alert evaluation publishes `alert.created` for each new alert. Alert status and assignee changes publish `alert.updated`. Incident creation publishes `incident.created`, and incident status changes publish `incident.updated`.
+- A live check through the real Redis container published a demo message and read it back as correctly formatted SSE text.
+
+### Known limits
+
+- Messages are not stored or replayed. A client that was disconnected must reload the lists.
+- All messages go through one shared channel, and every user with `intel.search` receives all of them.
+- Adding a timeline note to an incident does not publish a message.
+- Browser `EventSource` cannot send an `Authorization` header, so the Phase 11 frontend must read the stream with `fetch` instead.
+- There is no browser client yet. The stream route was verified by automated tests and a live Redis check only.
+
+### Test evidence
+
+```text
+314 passed
 ```

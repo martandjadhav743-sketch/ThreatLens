@@ -43,6 +43,7 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 7: Search and IOC management — complete
 - Phase 8: Internal events and correlation — complete
 - Phase 9: Alerts and incidents — complete
+- Phase 10: Real-time events — complete
 
 ## Technology stack
 
@@ -218,6 +219,18 @@ Alerts come from simple rules that are evaluated on demand against stored indica
 | GET | `/api/v1/incidents/{incident_id}` | Show an incident with its timeline |
 | PATCH | `/api/v1/incidents/{incident_id}/status` | Move an incident through its lifecycle |
 | POST | `/api/v1/incidents/{incident_id}/timeline` | Add a manual timeline note |
+
+## Real-time events
+
+The API can push short notifications to connected clients as Server-Sent Events. The API publishes a message to a Redis channel each time an alert or incident is created or changed, and the stream route forwards those messages. No new tables or dependencies were needed.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/v1/stream` | Open an event stream (requires a bearer token and the `intel.search` permission) |
+
+The stream sends four message types: `alert.created`, `alert.updated`, `incident.created` and `incident.updated`. Each message carries only the item ID, a timestamp and a small status field such as the status, severity or assignee ID. It never carries titles or indicator values, so clients fetch details through the normal read routes. The stream sends a keep-alive comment every 15 seconds. If Redis is unavailable, the stream route returns 503, and alert and incident requests still succeed without publishing.
+
+Messages are not stored. A client that is disconnected misses what was published meanwhile, and it must reload the lists when it reconnects. All connected users receive the same messages.
 
 ## Repository structure
 
