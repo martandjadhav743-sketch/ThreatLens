@@ -44,6 +44,7 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 8: Internal events and correlation — complete
 - Phase 9: Alerts and incidents — complete
 - Phase 10: Real-time events — complete
+- Phase 11: Frontend foundation — complete
 
 ## Technology stack
 
@@ -231,6 +232,36 @@ The API can push short notifications to connected clients as Server-Sent Events.
 The stream sends four message types: `alert.created`, `alert.updated`, `incident.created` and `incident.updated`. Each message carries only the item ID, a timestamp and a small status field such as the status, severity or assignee ID. It never carries titles or indicator values, so clients fetch details through the normal read routes. The stream sends a keep-alive comment every 15 seconds. If Redis is unavailable, the stream route returns 503, and alert and incident requests still succeed without publishing.
 
 Messages are not stored. A client that is disconnected misses what was published meanwhile, and it must reload the lists when it reconnects. All connected users receive the same messages.
+
+## Frontend
+
+The frontend is a Next.js (React, TypeScript, Tailwind CSS) app in `frontend/`. It talks to the API at `http://127.0.0.1:8001`, and the backend allows requests from `http://localhost:3000` and `http://127.0.0.1:3000`.
+
+Start the backend first (see Local development), then in a second PowerShell window:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. Other checks, run from `frontend/`:
+
+```powershell
+npm run lint
+npm run build
+```
+
+What exists in Phase 11:
+
+- A login page, a signed-in layout with a role-based sidebar, a header with sign-out, and a search page for indicators.
+- Signed-out visits to protected pages redirect to `/login`.
+- Four role dashboards exist as placeholders only. The real dashboards are Phase 12.
+- The browser does not read the real-time stream yet.
+
+Login uses the same email validation as the API, so an address such as `analyst@threatlens.local` is rejected. `python -m app.create_user` now rejects invalid emails too. Use an address such as `analyst@example.com` for local test users.
+
+Do not commit `frontend/node_modules`, `frontend/.next` or `frontend/.env.local`.
 
 ## Repository structure
 

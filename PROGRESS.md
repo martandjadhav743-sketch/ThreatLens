@@ -34,7 +34,7 @@
 | 8. Internal events and correlation | Complete | 275 tests passing (full suite) |
 | 9. Alerts and incidents | Complete | 298 tests passing (full suite) |
 | 10. Real-time events | Complete | 314 tests passing (full suite) |
-| 11. Frontend foundation | Not started | Not applicable |
+| 11. Frontend foundation | Complete | 319 tests passing (full suite); frontend build and lint pass; live login and search check as soc_analyst |
 | 12. Role-specific dashboards | Not started | Not applicable |
 | 13. Visual analytics | Not started | Not applicable |
 | 14. Reports and exports | Not started | Not applicable |
@@ -227,3 +227,29 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 ```text
 314 passed
 ```
+
+## Phase 11 - Frontend foundation (complete)
+
+- Added a React, Next.js, TypeScript and Tailwind CSS app in `frontend/`. It calls the API at `http://127.0.0.1:8001`. The backend CORS settings already allowed `http://localhost:3000` and `http://127.0.0.1:3000`.
+- Routes: `/`, `/login`, `/search`, and four placeholder role dashboards.
+- Added a login page, a signed-in layout with a role-based sidebar, a header with sign-out, and an indicator search page.
+- Signed-out visits to protected pages redirect to `/login`.
+- Fixed a backend bug found during the live check: `python -m app.create_user` accepted invalid email addresses that the login route rejects. It now validates email with the same Pydantic `EmailStr` rule and rejects bad addresses before any database lookup. Added `backend/tests/test_create_user.py` with 3 cases.
+- A dev user with the address `analyst@threatlens.local` exists but cannot log in, because `.local` is rejected by the email rule. It is harmless.
+
+### Known limits
+
+- The live check was done only as a `soc_analyst`. The executive role and the other roles are not yet verified in the browser.
+- Token refresh is not verified.
+- There are no automated frontend tests.
+- The four dashboards are placeholders. Real dashboards are Phase 12.
+- The browser does not read the real-time stream yet. It must use `fetch`, not `EventSource`, because of the `Authorization` header (see Phase 10).
+- There is still no route to link an alert to an incident. This was a deliberate choice.
+
+### Test evidence
+
+```text
+319 passed, 1 warning
+```
+
+Live check as `soc_analyst`: login worked, the SOC Analyst sidebar link showed, search returned 12 of 12 and 13 of 13 results, the dashboard placeholder rendered, sign-out landed on `/login`, and a signed-out `/search?q=a` redirected to login. The frontend build and lint passed.
