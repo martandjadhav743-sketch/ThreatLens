@@ -1,5 +1,6 @@
 import getpass
 
+from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -8,11 +9,16 @@ from app.security import hash_password
 from app.seed import ROLES, seed_roles_and_permissions
 
 MIN_PASSWORD_LENGTH = 12
+_email_adapter = TypeAdapter(EmailStr)
 
 
 def create_user(db: Session, email: str, full_name: str, password: str, role_name: str) -> User:
     if len(password) < MIN_PASSWORD_LENGTH:
         raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+    try:
+        _email_adapter.validate_python(email.strip())
+    except ValidationError as exc:
+        raise ValueError("Invalid email address") from exc
     role = db.scalar(select(Role).where(Role.name == role_name))
     if role is None:
         raise ValueError(f"Unknown role: {role_name}")
