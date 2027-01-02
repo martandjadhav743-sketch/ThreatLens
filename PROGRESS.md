@@ -35,9 +35,9 @@
 | 9. Alerts and incidents | Complete | 298 tests passing (full suite) |
 | 10. Real-time events | Complete | 314 tests passing (full suite) |
 | 11. Frontend foundation | Complete | 319 tests passing (full suite); frontend build and lint pass; live login and search check as soc_analyst |
-| 12. Role-specific dashboards | Not started | Not applicable |
-| 13. Visual analytics | Not started | Not applicable |
-| 14. Reports and exports | Not started | Not applicable |
+| 12. Role-specific dashboards | Complete | 319 tests passing (full suite); lint and production build pass; all four dashboards verified with screenshots |
+| 13. Visual analytics | Complete | 319 tests passing (full suite); lint and production build pass; all four visuals verified in the browser; screenshot saved as `phase13-visual-analytics.png` |
+| 14. Reports and exports | Complete | 319 tests passing (full suite); lint and production build pass; CSV, STIX and report generation verified in the browser; screenshot saved as `phase14-exports-reporting.png` |
 | 15. Security hardening | Not started | Not applicable |
 | 16. Testing and quality assurance | Not started | Not applicable |
 | 17. Final documentation and GitHub completion | Not started | Not applicable |
@@ -242,7 +242,7 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 - The live check was done only as a `soc_analyst`. The executive role and the other roles are not yet verified in the browser.
 - Token refresh is not verified.
 - There are no automated frontend tests.
-- The four dashboards are placeholders. Real dashboards are Phase 12.
+- The four dashboards were placeholders during Phase 11 and were replaced with real dashboards in Phase 12.
 - The browser does not read the real-time stream yet. It must use `fetch`, not `EventSource`, because of the `Authorization` header (see Phase 10).
 - There is still no route to link an alert to an incident. This was a deliberate choice.
 
@@ -253,3 +253,72 @@ backend/tests/test_health.py::test_health_check_returns_ok PASSED
 ```
 
 Live check as `soc_analyst`: login worked, the SOC Analyst sidebar link showed, search returned 12 of 12 and 13 of 13 results, the dashboard placeholder rendered, sign-out landed on `/login`, and a signed-out `/search?q=a` redirected to login. The frontend build and lint passed.
+
+## Phase 12 - Role-specific dashboards (complete)
+
+
+- Replaced all four placeholder dashboards with real read-only views.
+- Executive Dashboard shows total, active, expired and high-severity indicator counts.
+- SOC Analyst Dashboard shows total, active and high-severity counts plus the highest-severity indicators.
+- Incident Response Dashboard shows open, contained and closed incident counts plus recent incidents.
+- Threat Hunting Dashboard shows the top indicators by severity and the indicator-type mix in the loaded set.
+- Added typed frontend helpers for indicator lists and incident lists in `frontend/src/lib/api.ts`.
+- The dashboards only read data. They do not change, block, quarantine or delete anything.
+
+
+### Test evidence
+
+
+```text
+319 passed, 1 warning
+```
+
+Frontend lint passed. The production build completed successfully. All four dashboards were checked in the browser with screenshots saved as `phase12-executive.png`, `phase12-soc-analyst.png`, `phase12-incident-response.png` and `phase12-threat-hunting.png`.
+
+## Phase 13 - Visual analytics (complete)
+
+- Added Recharts and Leaflet/React Leaflet dependencies.
+- Added a severity distribution bar chart with five severity bands.
+- Added a 14-day indicator trend line using `first_seen` dates.
+- Added a top-categories donut chart using indicator types.
+- Added a geographic threat-activity map with deterministic simulated placement of IP indicators.
+- The map performs no real geolocation lookup and is clearly labelled as simulated.
+- All four visuals were added to the Executive Dashboard.
+
+### Test evidence
+
+```text
+319 passed, 1 warning
+```
+
+Frontend lint passed. The production build completed successfully. The full
+Executive Dashboard was checked in the browser with all four visuals visible,
+including the map tiles and OpenStreetMap attribution. The screenshot was saved
+as `phase13-visual-analytics.png`.
+
+## Phase 14 - Reports and exports (complete)
+
+- Added authenticated binary download support to `frontend/src/lib/api.ts`.
+- Added typed report generation support for `POST /api/v1/reports`.
+- Added an Exports and reporting section to the Executive Dashboard.
+- CSV and STIX downloads are available only to users with `hunts.create_export`.
+- Report generation is available only to users with `reports.generate`.
+- The TLP selector supports CLEAR, GREEN, AMBER and RED, and the selected TLP is sent with every export and report request.
+- CSV downloads use `/api/v1/export/csv?tlp=...` and STIX downloads use `/api/v1/export/stix?tlp=...`.
+- Generated reports show the report title and indicator count, and can be downloaded as JSON.
+- The backend continues to enforce TLP scoping and permission checks independently of the browser controls.
+
+### Test evidence
+
+```text
+319 passed, 1 warning
+```
+
+Frontend lint passed. The production build completed successfully.
+
+Browser check as an administrator: the TLP selector, CSV download, STIX download, report generation and report JSON download all worked. The SOC Analyst account correctly showed no export or report controls. The screenshot was saved as `phase14-exports-reporting.png`.
+
+### Known limits
+
+- Report JSON is assembled in the browser from the API response; no separate server-side report file is stored.
+- There is no scheduled or emailed report delivery.
