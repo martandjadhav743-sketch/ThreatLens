@@ -3,7 +3,6 @@
 ThreatLens is a defensive Cyber Threat Intelligence (CTI) dashboard project for a simulated Security Operations Centre (SOC).
 
 It ingests threat indicators, normalises and deduplicates them, performs enrichment and severity scoring, correlates them with simulated internal security events, raises alerts, and presents role-specific dashboards.
-
 ## Security disclaimer
 
 This project is for defensive security education and portfolio demonstration only.
@@ -12,7 +11,7 @@ It uses simulated and mock threat-intelligence data. It does not execute malware
 
 The platform may recommend response actions and export intelligence, but it does not enforce them.
 
-## phases
+## Phases
 
 1. Project foundation
 2. Database and migrations
@@ -48,6 +47,9 @@ The platform may recommend response actions and export intelligence, but it does
 - Phase 12: Role-specific dashboards — complete
 - Phase 13: Visual analytics — complete
 - Phase 14: Reports and exports — complete
+- Phase 15: Security hardening — complete
+- Phase 16: Testing and quality assurance — complete
+- Phase 17: Final documentation and GitHub completion — complete
 
 ## Technology stack
 
@@ -279,3 +281,120 @@ docker/
 docs/
 screenshots/
 ```
+
+## Architecture
+
+ThreatLens uses a separated frontend and backend:
+
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS, Recharts and Leaflet.
+- **Backend:** FastAPI, SQLAlchemy and Pydantic.
+- **Data:** PostgreSQL for persistent records and Redis for realtime event delivery.
+- **Jobs:** Celery workers and a scheduler for feed runs and indicator expiry.
+- **Authentication:** JWT access and refresh tokens with role-based access control.
+
+The backend exposes versioned REST endpoints under `/api/v1`, interactive API documentation at `/docs`, and a health endpoint for readiness checks.
+
+## Visual walkthrough
+
+### Role-based dashboards
+
+The Executive dashboard combines severity distribution, indicator trends, category breakdown, a simulated geographic view, and reporting controls.
+
+![Executive dashboard](screenshots/phase12-executive.png)
+
+Additional role views:
+
+- [SOC analyst dashboard](screenshots/phase12-soc-analyst.png)
+- [Threat-hunting dashboard](screenshots/phase12-threat-hunting.png)
+- [Incident-response dashboard](screenshots/phase12-incident-response.png)
+
+### Visual analytics and reporting
+
+![Visual analytics](screenshots/phase13-visual-analytics.png)
+
+![Reports and exports](screenshots/phase14-exports-reporting.png)
+
+### Authentication
+
+![Login screen](screenshots/phase11-login.png)
+
+## Testing and quality
+
+Run the backend suite from `backend`:
+
+```powershell
+..\.venv\Scripts\python.exe -m pytest
+```
+
+The suite currently reports:
+
+```text
+336 passed
+Required test coverage of 95% reached. Total coverage: 95.15%
+```
+
+Coverage is enforced by `backend/pytest.ini`. Frontend quality checks run from `frontend`:
+
+```powershell
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd audit --omit=dev
+```
+
+All four checks pass, and the production dependency audit reports zero vulnerabilities.
+
+## Continuous integration
+
+The workflow in `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It starts PostgreSQL and Redis service containers, runs the backend tests with the coverage gate, and runs frontend lint, typecheck, and production build.
+
+## Security notes
+
+- Browser and API responses include restrictive security headers.
+- Production startup rejects placeholder or short JWT secrets.
+- Passwords are hashed with Argon2.
+- Role-based permissions protect administrative, reporting, and mutation endpoints.
+- Environment files are excluded from source control; only `.env.example` is committed.
+- This project is for defensive simulation and education, not production threat operations.
+
+## Docker services
+
+Start PostgreSQL and Redis from the project root:
+
+```powershell
+docker compose -f docker/docker-compose.yml up -d
+```
+
+Check status:
+
+```powershell
+docker compose -f docker/docker-compose.yml ps
+```
+
+Stop the services:
+
+```powershell
+docker compose -f docker/docker-compose.yml down
+```
+
+The Docker volumes persist local database and Redis data. Use `down -v` only when you intentionally want to delete that data.
+
+## Known limitations
+
+- All intelligence, enrichment, and geographic placement are simulated.
+- Account lockout protects individual accounts, but there is no per-IP rate limiter.
+- Tokens use browser memory and `sessionStorage`, not HTTP-only cookies.
+- Local development uses HTTP; TLS and HSTS belong to a deployment environment.
+- Frontend component and browser end-to-end tests are not yet included.
+- The CSP permits `unsafe-inline` and `unsafe-eval` for Next.js compatibility.
+- Backend CLI helpers have lower coverage than the API and service layers.
+
+## Documentation
+
+- `PROGRESS.md` records the completed phases and verification evidence.
+- `docs/` contains supporting project documentation.
+- `screenshots/` contains visual evidence for the dashboards and features.
+
+## Disclaimer
+
+ThreatLens is an educational and portfolio project. It must not be used as the only control for real security monitoring or incident response.

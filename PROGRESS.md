@@ -38,9 +38,9 @@
 | 12. Role-specific dashboards | Complete | 319 tests passing (full suite); lint and production build pass; all four dashboards verified with screenshots |
 | 13. Visual analytics | Complete | 319 tests passing (full suite); lint and production build pass; all four visuals verified in the browser; screenshot saved as `phase13-visual-analytics.png` |
 | 14. Reports and exports | Complete | 319 tests passing (full suite); lint and production build pass; CSV, STIX and report generation verified in the browser; screenshot saved as `phase14-exports-reporting.png` |
-| 15. Security hardening | Not started | Not applicable |
-| 16. Testing and quality assurance | Not started | Not applicable |
-| 17. Final documentation and GitHub completion | Not started | Not applicable |
+| 15. Security hardening | Complete | 335 tests passing (full suite); npm production audit reports 0 vulnerabilities; lint and production build pass; security headers verified in both servers |
+| 16. Testing and quality assurance | Complete | 336 backend tests passing at 95.15% coverage with a 95% gate; frontend lint, typecheck and production build pass; CI workflow added |
+| 17. Final documentation and GitHub completion | Complete | README handover completed; architecture, screenshots, testing, security, Docker, CI and limitations documented; clean source uploaded to GitHub |
 
 ## Phase 1 — Project foundation
 
@@ -322,3 +322,87 @@ Browser check as an administrator: the TLP selector, CSV download, STIX download
 
 - Report JSON is assembled in the browser from the API response; no separate server-side report file is stored.
 - There is no scheduled or emailed report delivery.
+
+## Phase 15 - Security hardening (complete)
+
+- Added security headers to every FastAPI response: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and a restrictive API Content-Security-Policy.
+- Added browser security headers through `frontend/next.config.ts`, including a CSP that permits only local assets and OpenStreetMap tiles.
+- Disabled the Next.js `X-Powered-By` identifying header.
+- Added an `ENVIRONMENT` setting with `development`, `test` and `production` values.
+- Production startup now rejects the placeholder JWT secret and any secret shorter than 32 characters.
+- Added regression tests for the response headers and production JWT secret validation.
+- Confirmed `.env` and `.env.*` are excluded from source control while `.env.example` remains shareable.
+- Confirmed the Executive dashboard, charts and map continue to work under the new Content Security Policy.
+
+### Test evidence
+
+```text
+335 passed
+```
+
+Production dependency audit:
+
+```text
+found 0 vulnerabilities
+```
+
+Frontend lint and production build pass. Backend and frontend security headers were verified with live HTTP responses.
+
+### Known limits
+
+- The frontend CSP allows `unsafe-inline` and `unsafe-eval` for Next.js compatibility; a nonce-based policy would be stronger.
+- Local development uses HTTP. TLS termination and HSTS belong to the deployment environment.
+- Access and refresh tokens are held in browser memory and `sessionStorage`, not secure HTTP-only cookies.
+- Login protection uses per-account lockout; there is no separate per-IP rate limiter.
+- The npm audit covers production JavaScript packages; Python dependencies were not independently audited with `pip-audit`.
+
+## Phase 16 - Testing and quality assurance (complete)
+
+- Confirmed 26 backend test modules covering authentication, indicators, feeds, correlation, scoring, enrichment, alerts, incidents, realtime events, exports, reports, scheduling and security.
+- Added `pytest-cov` and `coverage` to the backend requirements for repeatable coverage measurement.
+- Added `backend/pytest.ini` with automatic coverage reporting and a 95% minimum coverage gate.
+- Added `tests/test_rescore.py` to exercise the command-line rescore workflow with database writes mocked.
+- Suppressed only the known third-party Starlette/httpx deprecation warning from `fastapi.testclient`.
+- Added a frontend `typecheck` script using `tsc --noEmit`.
+- Added GitHub Actions CI to run backend tests against PostgreSQL and Redis, and frontend lint, typecheck and production build.
+- Re-ran the production dependency audit with zero vulnerabilities.
+
+### Test evidence
+
+```text
+336 passed in 37.73s
+Required test coverage of 95% reached. Total coverage: 95.15%
+```
+
+Frontend checks:
+
+```text
+eslint: passed
+tsc --noEmit: passed
+next build: passed (8 application routes)
+npm audit --omit=dev: 0 vulnerabilities
+```
+
+### Known limits
+
+- There are no frontend component or browser end-to-end tests yet.
+- Coverage is measured for the backend only.
+- Untested backend areas remain in the CLI helpers: `create_user.py` (65%), `worker.py` (72%) and `seed.py` (81%).
+- The GitHub Actions workflow has been created but has not run yet because the repository upload is still pending.
+## Phase 17 - Final documentation and GitHub completion (complete)
+
+- Completed the README with project overview, architecture, visual walkthrough, testing instructions, CI details, security notes, Docker service commands and known limitations.
+- Corrected the phase heading and removed duplicated documentation sections.
+- Recorded the final quality results: 336 backend tests passing at 95.15% coverage, clean frontend lint, typecheck and production build, and zero production npm vulnerabilities.
+- Confirmed environment files remain excluded and only `.env.example` is shareable.
+- Uploaded the completed project source to GitHub, excluding `.venv`, `node_modules`, `.next`, local environment files, caches and generated output.
+- Added the GitHub Actions CI workflow for backend tests and frontend quality checks.
+
+### Final project state
+
+- Phases 1-17 complete.
+- Backend: 336 tests passing with a 95% coverage gate.
+- Frontend: lint, typecheck and production build passing.
+- Security: headers, production-secret validation and environment-file hygiene verified.
+- Documentation: README, PROGRESS and screenshots provide the full handover.
+- Repository: completed source uploaded to GitHub.
